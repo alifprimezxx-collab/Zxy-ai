@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08080d">
+<title>ZXY AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{--bg:#08080d;--panel:#111018;--panel2:#191522;--text:#f5f2fa;--muted:#9992a5;--a:#ed315b;--b:#8b43e8;--border:#ffffff16;--glow:#8b43e833}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Rajdhani,sans-serif}
+body.theme3d{--bg:#050a1c;--panel:#0b1530;--panel2:#101d3d;--text:#f1f5ff;--muted:#9eafd4;--a:#13baff;--b:#914bff;--border:#64a5ff40;--glow:#1d97ff44}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+#loading{position:fixed;inset:0;background:#050509;z-index:10;display:grid;place-items:center;transition:.6s}
+#loading.hide{opacity:0;visibility:hidden}
+.load{text-align:center;width:85%;max-width:350px}
+.orb{width:145px;height:145px;border:2px solid #a34cff;border-radius:50%;margin:0 auto 30px;display:grid;place-items:center;font:800 55px Orbitron;color:#bd76ff;box-shadow:0 0 45px #903bff55,inset 0 0 35px #903bff44}
+.brand{font:800 22px Orbitron;letter-spacing:3px}
+.track{height:5px;background:#292332;border-radius:20px;margin-top:22px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ed315b,#914bff);transition:width .15s}
+#percent{color:#aaa;margin-top:9px}
+#app{max-width:850px;margin:auto;height:100dvh;display:flex;flex-direction:column;opacity:0;transition:.5s}
+#app.visible{opacity:1}
+header{height:65px;flex-shrink:0;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 17px;justify-content:space-between}
+.logo{font:800 19px Orbitron;letter-spacing:2px}
+.logo span{color:var(--a)}
+.status{font-size:12px;color:#67d9a0;letter-spacing:1px}
+.layout{flex:1;min-height:0;display:flex}
+aside{width:210px;background:var(--panel);border-right:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px}
+.btn{border:1px solid var(--border);background:var(--panel2);padding:12px;border-radius:9px;text-align:left}
+.btn.primary{background:linear-gradient(110deg,var(--a),var(--b));border:0;text-align:center}
+.history-title{font:12px Orbitron;color:var(--muted);margin-top:18px}
+#history{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.history-item{background:none;border:0;text-align:left;padding:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.page{display:none;flex:1;min-height:0}
+.page.active{display:flex;flex-direction:column}
+.welcome{margin:auto;text-align:center;padding:25px}
+.welcome h1{font:800 clamp(27px,7vw,42px) Orbitron;margin:12px 0}
+.welcome h1 span{color:var(--a)}
+.welcome p{color:var(--muted);font-size:17px}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:25px}
+.quick button{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+#messages{flex:1;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:15px}
+.msg{max-width:88%;padding:12px 15px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.user{align-self:flex-end;background:linear-gradient(120deg,#7136bd,#a52b61)}
+.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--border)}
+.msg img,.msg video{max-width:100%;max-height:220px;border-radius:9px;display:block}
+.composer{padding:10px 12px 16px;border-top:1px solid var(--border);background:var(--bg)}
+#attachments{display:flex;gap:7px;flex-wrap:wrap}
+.attachment{font-size:12px;background:var(--panel2);padding:6px 9px;border-radius:7px;margin-bottom:7px}
+.inputbox{display:flex;align-items:flex-end;gap:7px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:8px}
+#prompt{flex:1;min-width:0;max-height:120px;resize:none;background:transparent;border:0;outline:0;color:var(--text);padding:8px;font-size:16px}
+.tool{border:0;background:var(--panel2);border-radius:9px;width:38px;height:38px;flex-shrink:0}
+.send{background:linear-gradient(120deg,var(--a),var(--b))}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:7px}
+.settings{padding:20px;overflow:auto}
+.card{padding:17px;background:var(--panel);border:1px solid var(--border);border-radius:13px;margin-bottom:13px}
+.card h3{font:12px Orbitron;letter-spacing:2px}
+.themes{display:flex;gap:10px}
+.themes button{flex:1;padding:15px 5px;border:1px solid var(--border);border-radius:9px;background:var(--panel2)}
+.themes button.selected{border-color:var(--a)}
+select{background:var(--panel2);color:var(--text);padding:9px;border:1px solid var(--border);border-radius:8px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#292332;padding:10px 17px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+#toast.show{opacity:1}
+.mobile-menu{display:none}
+@media(max-width:600px){
+ aside{display:none;position:absolute;z-index:5;top:65px;bottom:0;width:245px;box-shadow:10px 0 30px #0008}
+ aside.open{display:flex}
+ .mobile-menu{display:block}
+ .msg{max-width:94%}
+}
+</style>
+</head>
+<body>
+<div id="loading">
+ <div class="load">
+  <div class="orb">Z</div>
+  <div class="brand">ZXY AI</div>
+  <div style="color:#a99bb5;letter-spacing:3px;margin-top:10px">YOUR AI ASSISTANT</div>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <div id="percent">INITIALIZING 0%</div>
+  <button class="btn primary" style="margin-top:22px" onclick="finishLoad()">SKIP INTRO</button>
+ </div>
+</div>
+
+<div id="app">
+<header>
+ <button class="tool mobile-menu" onclick="document.querySelector('aside').classList.toggle('open')">☰</button>
+ <div class="logo">ZXY<span> AI.</span></div>
+ <div class="status">● READY</div>
+</header>
+
+<div class="layout">
+<aside>
+ <button class="btn primary" onclick="newChat()">＋ CHAT BARU</button>
+ <button class="btn" onclick="showPage('chat')">◈ Percakapan</button>
+ <button class="btn" onclick="showPage('settings')">⚙ Pengaturan</button>
+ <div class="history-title">RIWAYAT CHAT</div>
+ <div id="history"></div>
+ <div style="margin-top:auto;color:var(--muted);font-size:12px">ZXY AI · VERSION 1.0</div>
+</aside>
+
+<main>
+<section class="page active" id="chat">
+ <div id="welcome" class="welcome">
+  <div style="color:var(--a);letter-spacing:4px">WELCOME TO</div>
+  <h1>ZXY <span>AI</span></h1>
+  <p>Ada yang bisa aku bantu hari ini?</p>
+  <div class="quick">
+   <button onclick="suggest('Jelaskan sesuatu yang menarik')">✦ Tanya sesuatu</button>
+   <button onclick="suggest('Bantu aku membuat ide kreatif')">◇ Ide kreatif</button>
+   <button onclick="suggest('Bantu aku belajar')">⌁ Belajar</button>
+  </div>
+ </div>
+ <div id="messages" style="display:none"></div>
+ <div class="composer">
+  <div id="attachments"></div>
+  <div class="inputbox">
+   <button class="tool" onclick="document.getElementById('files').click()">＋</button>
+   <textarea id="prompt" rows="1" placeholder="Tulis pesan ke ZXY AI..."></textarea>
+   <button class="tool send" onclick="sendMessage()">➤</button>
+  </div>
+  <input id="files" type="file" hidden multiple accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx">
+  <div class="hint">ZXY AI dapat membuat kesalahan. Periksa informasi penting.</div>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <div class="settings">
+  <h2 style="font-family:Orbitron">SETTINGS</h2>
+  <div class="card">
+   <h3>THEME SETTINGS</h3>
+   <div class="themes">
+    <button id="original" onclick="theme('original')">ORIGINAL<br><small>Black · Red · Purple</small></button>
+    <button id="threeD" onclick="theme('3d')">ZXY 3D<br><small>Blue · Purple</small></button>
+   </div>
+  </div>
+  <div class="card">
+   <h3>APPLICATION</h3>
+   <p>ZXY AI</p>
+   <p>Version 1.0</p>
+   <p>Created for ZXY AI users.</p>
+  </div>
+  <button class="btn" onclick="showPage('chat')">‹ KEMBALI KE CHAT</button>
+ </div>
+</section>
+</main>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let files=[],messages=[],history=[];
+let currentId=0,loadingDone=false;
+
+function finishLoad(){
+ if(loadingDone)return;
+ loadingDone=true;
+ $('loading').classList.add('hide');
+ $('app').classList.add('visible');
+}
+let progress=0;
+let timer=setInterval(()=>{
+ progress=Math.min(progress+4,100);
+ $('fill').style.width=progress+'%';
+ $('percent').textContent='INITIALIZING '+progress+'%';
+ if(progress>=100){clearInterval(timer);setTimeout(finishLoad,350)}
+},65);
+
+function toast(t){
+ $('toast').textContent=t;
+ $('toast').classList.add('show');
+ setTimeout(()=>$('toast').classList.remove('show'),2200);
+}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelector('aside').classList.remove('open');
+}
+function newChat(){
+ currentId++;
+ messages=[];
+ files=[];
+ $('messages').innerHTML='';
+ $('messages').style.display='none';
+ $('welcome').style.display='block';
+ $('attachments').innerHTML='';
+ showPage('chat');
+}
+function suggest(t){$('prompt').value=t;sendMessage()}
+function addMessage(text,type){
+ $('welcome').style.display='none';
+ $('messages').style.display='flex';
+ const el=document.createElement('div');
+ el.className='msg '+type;
+ el.textContent=text;
+ $('messages').appendChild(el);
+ $('messages').scrollTop=$('messages').scrollHeight;
+ return el;
+}
+$('files').addEventListener('change',e=>{
+ for(const file of e.target.files){
+  files.push(file);
+  const tag=document.createElement('span');
+  tag.className='attachment';
+  tag.textContent='📎 '+file.name;
+  $('attachments').appendChild(tag);
+ }
+ e.target.value='';
+});
+async function sendMessage(){
+ const text=$('prompt').value.trim();
+ if(!text&&!files.length)return;
+ if(text)addMessage(text,'user');
+ for(const file of files){
+  const el=document.createElement('div');
+  el.className='msg user';
+  if(file.type.startsWith('image/')){
+   const img=document.createElement('img');
+   img.src=URL.createObjectURL(file);
+   el.appendChild(img);
+  }else{
+   el.textContent='📎 '+file.name;
+  }
+  $('messages').appendChild(el);
+ }
+ const selectedFiles=[...files];
+ files=[];
+ $('attachments').innerHTML='';
+ $('prompt').value='';
+ const loading=addMessage('ZXY AI sedang berpikir...','ai');
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    message:text,
+    files:selectedFiles.map(f=>({name:f.name,type:f.type,size:f.size}))
+   })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Terjadi kesalahan.');
+  loading.textContent=data.reply||'Tidak ada jawaban.';
+ }catch(err){
+  loading.textContent='Belum terhubung ke server AI. Backend ZXY AI perlu dipasang terlebih dahulu.';
+  console.error(err);
+ }
+ $('messages').scrollTop=$('messages').scrollHeight;
+}
+function theme(t){
+ document.body.classList.toggle('theme3d',t==='3d');
+ $('original').classList.toggle('selected',t==='original');
+ $('threeD').classList.toggle('selected',t==='3d');
+ try{localStorage.setItem('zxyTheme',t)}catch(e){}
+}
+try{theme(localStorage.getItem('zxyTheme')||'original')}catch(e){theme('original')}
+$('prompt').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+</script>
+</body>
+</html>

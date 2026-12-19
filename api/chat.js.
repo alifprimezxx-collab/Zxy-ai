@@ -12,7 +12,9 @@ const response await ai.models.generateContent({
 
 model: 'gemini-2.0-flash-001',
 
-contents: 'Why is the sky blue?',
+contents: 'tolong beritahu aku perusahaanmu ?',
+config {
+systeminstruction: "kamu adalah asisten diperusahaan
 
 });
 
